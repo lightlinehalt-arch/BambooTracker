@@ -32,6 +32,9 @@ class Note;
 
 namespace note_utils
 {
+// Set the FM chip clock used to build F-numbers (default: YM2608 7987200 Hz).
+// F-numbers are rescaled so that the same note frequency is kept at any clock.
+void setChipClock(uint32_t clock);
 uint16_t calculateFNumber(int absPitch, int finePitch);
 uint16_t calculateSSGSquareTP(int absPitch, int finePitch);
 uint16_t calculateSSGTriangleEP(int absPitch, int finePitch);

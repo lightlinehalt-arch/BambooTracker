@@ -11,6 +11,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include "configuration.hpp"
+#include "note.hpp"
 #include "opna_controller.hpp"
 #include "playback.hpp"
 #include "tick_counter.hpp"
@@ -26,7 +27,13 @@
 
 namespace
 {
+// Default is the Mega Drive (YM2612, NTSC) clock.
+// Define BT_OPNA_CLOCK at build time to restore the original YM2608 clock (7987200 Hz).
+#ifdef BT_OPNA_CLOCK
 const uint32_t CHIP_CLOCK = 3993600 * 2;
+#else
+const uint32_t CHIP_CLOCK = 7670454;
+#endif
 }
 
 BambooTracker::BambooTracker(std::weak_ptr<Configuration> config)
@@ -45,6 +52,8 @@ BambooTracker::BambooTracker(std::weak_ptr<Configuration> config)
 	  mkStep_(-1),
 	  isFollowPlay_(true)
 {
+	note_utils::setChipClock(CHIP_CLOCK);
+
 	opnaCtrl_ = std::make_shared<OPNAController>(
 					static_cast<chip::OpnaEmulator>(config.lock()->getEmulator()),
 					CHIP_CLOCK,

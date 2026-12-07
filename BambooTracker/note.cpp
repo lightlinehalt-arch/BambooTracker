@@ -1076,9 +1076,34 @@ static_assert(sizeof(centTableSSGSaw) == sizeof(uint16_t) * Note::ABS_PITCH_RANG
 "Invalid SSG saw cent table size.");
 }
 
+namespace
+{
+constexpr uint32_t BASE_FM_CLOCK = 3993600 * 2;	// Clock which centTableFM was generated for
+uint32_t fmClock = BASE_FM_CLOCK;
+}
+
+void setChipClock(uint32_t clock)
+{
+	fmClock = clock ? clock : BASE_FM_CLOCK;
+}
+
 uint16_t calculateFNumber(int absPitch, int finePitch)
 {
 	uint16_t p = centTableFM[absPitch];
+	if (fmClock != BASE_FM_CLOCK) {
+		// Frequency is proportional to (F-number * clock), so rescale the F-number.
+		uint32_t block = p & 0x3800;
+		uint64_t fnum = (static_cast<uint64_t>(p & 0x07ff) * BASE_FM_CLOCK + fmClock / 2) / fmClock;
+		if (fnum > 0x07ff) {
+			fnum = (fnum + 1) >> 1;
+			block += 0x0800;
+		}
+		if (block > 0x3800) {
+			block = 0x3800;
+			fnum = 0x07ff;
+		}
+		p = static_cast<uint16_t>(block | fnum);
+	}
 	return (finePitch ? (finePitch > 0 ? p + finePitch : p - static_cast<uint16_t>(-finePitch))
 					  : p);
 }
