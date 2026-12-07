@@ -62,6 +62,10 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Apply overlay files.
+        run: |
+          if [ -f overlay.zip ]; then 7z x -y overlay.zip; fi
+
       ## Windows-specific steps
 
       # Unable to cache system-installed MinGW. Uploaded cache is supposedly an empty tarball
